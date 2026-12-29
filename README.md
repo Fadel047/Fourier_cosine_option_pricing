@@ -3,9 +3,9 @@
 [![CI](https://github.com/Fadel047/Fourier_cosine_option_pricing/actions/workflows/ci.yml/badge.svg)](https://github.com/Fadel047/Fourier_cosine_option_pricing/actions/workflows/ci.yml)
 
 Pricing an option means averaging its payoff over every possible future price. In many
-models, the distribution of those prices has no simple formula, but its Fourier transform
-does. The COS method, introduced by Fang and Oosterlee, uses it to compute the price as a
-short sum of cosines, with remarkable speed and accuracy.
+models, the distribution of the log-price has no simple formula, but its Fourier transform,
+the characteristic function, does. Using this function, the COS method, introduced by Fang
+and Oosterlee, computes prices quickly and accurately with a short sum of cosines.
 
 This project implements it in Python for:
 
@@ -15,9 +15,8 @@ This project implements it in Python for:
 
 ## A quick look
 
-Every price below is a sum of cosines computed by this project, for a spot and strike of
-100, a one-year maturity and a 5% rate. Heston and Variance Gamma are set to give the same
-European prices as Black-Scholes with a 20% volatility:
+Prices for a spot and strike of 100, a one-year maturity and a 5% rate. Heston and Variance
+Gamma are set to match the European prices of Black-Scholes with a 20% volatility:
 
 | | Black-Scholes | Heston | Variance Gamma |
 |---|---:|---:|---:|
@@ -26,20 +25,17 @@ European prices as Black-Scholes with a 20% volatility:
 | Bermudan put, 12 exercise dates | 6.04 | – | 6.06 |
 | Up-and-out call, barrier at 120, 12 dates | 1.85 | – | 2.13 |
 
-The barrier price still differs: models that agree on simple options can disagree on more
-complex ones.
+The barrier price differs because it depends on the chance of reaching 120, which is not the
+same in each model.
 
 The [examples](examples) show the error vanish as cosines are added, and how the number of
 exercise or barrier dates changes a price.
 
 ## Checking the prices
 
-European prices are checked against the Lewis (2001) formula, a different Fourier integral.
-
-The better-known Carr-Madan formula needs a damping factor α and a finite moment
-E[S^(α+1)]. When that moment is infinite, it returns a wrong price without any warning:
-10.58 instead of 17.90 for a five-year Heston call with a correlation of 0.7. Lewis does
-not have this limit. Run `python examples/carr_madan_limits.py` to compare the three.
+European prices are checked against the Lewis (2001) formula. It is used instead of
+Carr-Madan, which needs a damping factor and can fail when prices have heavy tails
+([example](examples/carr_madan_limits.py)).
 
 ## References
 
