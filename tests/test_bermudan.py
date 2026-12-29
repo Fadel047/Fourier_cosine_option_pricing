@@ -82,7 +82,8 @@ def test_invalid_bermudan_inputs_are_rejected():
         FourierCosineBermudanMethod(heston, SPOT, 100.0, 10)
     with pytest.raises(TypeError):
         FourierCosineBermudanMethod(MODEL, SPOT, 100.0, 2.5)
-    with pytest.raises(ValueError):
-        FourierCosineBermudanMethod(MODEL, SPOT, 0.0, 10)
+    for strike in (0.0, np.inf):
+        with pytest.raises(ValueError):
+            FourierCosineBermudanMethod(MODEL, SPOT, strike, 10)
     with pytest.raises(ValueError):
         FourierCosineBermudanMethod(MODEL, SPOT, 100.0, 0)

@@ -14,8 +14,8 @@ class FourierCosineMethod:
     """
 
     def __init__(self, model, spot, strike, grid_size=512, call=True):
-        if not (spot > 0 and np.all(np.asarray(strike) > 0)):
-            raise ValueError("spot and strike must be positive")
+        if not (0 < spot < np.inf and np.all(np.isfinite(strike) & (np.asarray(strike) > 0))):
+            raise ValueError("spot and strike must be positive and finite")
         if grid_size < 2:
             raise ValueError("grid_size must be at least 2")
         self.model = model

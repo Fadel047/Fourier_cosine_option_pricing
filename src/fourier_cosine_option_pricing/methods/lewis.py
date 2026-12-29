@@ -13,8 +13,8 @@ class FourierLewisMethod:
     """
 
     def __init__(self, model, spot, strike):
-        if not (spot > 0 and strike > 0):
-            raise ValueError("spot and strike must be positive")
+        if not (0 < spot < np.inf and 0 < strike < np.inf):
+            raise ValueError("spot and strike must be positive and finite")
         self.model = model
         self.spot = spot
         self.strike = strike

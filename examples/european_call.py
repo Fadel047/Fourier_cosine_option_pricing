@@ -15,10 +15,10 @@ def main():
     models = {
         "Black-Scholes": BlackScholesModel(sigma=0.2, rate=0.05, maturity=1.0),
         "Heston": HestonModel(
-            kappa=1.5, theta=0.04, rho=-0.7, eta=0.3, v0=0.04, rate=0.05, maturity=1.0
+            kappa=1.5, theta=0.04097, rho=-0.7, eta=0.3, v0=0.04097, rate=0.05, maturity=1.0
         ),
         "Variance Gamma": VarianceGammaModel(
-            sigma=0.15, theta=-0.2, nu=0.25, rate=0.05, maturity=1.0
+            sigma=0.2001, theta=-0.1, nu=0.1, rate=0.05, maturity=1.0
         ),
     }
     print(f"{'Strike':<20}", strikes)

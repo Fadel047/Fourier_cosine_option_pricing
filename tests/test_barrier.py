@@ -79,4 +79,7 @@ def test_invalid_barrier_inputs_are_rejected():
     with pytest.raises(ValueError):
         FourierCosineBarrierMethod(MODEL, SPOT, 100.0, 120.0, 0)
     with pytest.raises(ValueError):
-        FourierCosineBarrierMethod(MODEL, SPOT, 100.0, 120.0, 12, rebate=-1.0)
+        FourierCosineBarrierMethod(MODEL, SPOT, -1.0, 120.0, 12)
+    for rebate in (-1.0, np.inf):
+        with pytest.raises(ValueError):
+            FourierCosineBarrierMethod(MODEL, SPOT, 100.0, 120.0, 12, rebate=rebate)

@@ -13,22 +13,24 @@ This project implements it in Python for:
 - **Bermudan puts**, which can be exercised at several dates before maturity
 - **Discrete barrier options** (up-and-out calls)
 
-Bermudan and barrier options are priced under Black-Scholes and Variance Gamma.
+## A quick look
 
-## Try it
+Every price below is a sum of cosines computed by this project, for a spot and strike of
+100, a one-year maturity and a 5% rate. Heston and Variance Gamma are set to give the same
+European prices as Black-Scholes with a 20% volatility:
 
-Install the package from the project folder with `python -m pip install .`, then:
+| | Black-Scholes | Heston | Variance Gamma |
+|---|---:|---:|---:|
+| European call | 10.45 | 10.45 | 10.45 |
+| European put | 5.57 | 5.57 | 5.57 |
+| Bermudan put, 12 exercise dates | 6.04 | – | 6.06 |
+| Up-and-out call, barrier at 120, 12 dates | 1.85 | – | 2.13 |
 
-```python
-from fourier_cosine_option_pricing import BlackScholesModel, FourierCosineMethod
+The barrier price still differs: models that agree on simple options can disagree on more
+complex ones.
 
-model = BlackScholesModel(sigma=0.2, rate=0.05, maturity=1.0)
-price = FourierCosineMethod(model, spot=100, strike=100).price()
-print(f"{price:.4f}")  # 10.4506
-```
-
-To see the error vanish as cosines are added, run `python examples/convergence.py`. The
-other [examples](examples) cover the other models, Bermudan puts and barrier options.
+The [examples](examples) show the error vanish as cosines are added, and how the number of
+exercise or barrier dates changes a price.
 
 ## Checking the prices
 

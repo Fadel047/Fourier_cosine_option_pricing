@@ -101,11 +101,12 @@ def test_invalid_european_inputs_are_rejected():
     with pytest.raises(ValueError):
         BlackScholesModel(sigma=0.2, rate=float("nan"), maturity=1.0)
     model = BlackScholesModel(sigma=0.2, rate=0.05, maturity=1.0)
-    with pytest.raises(ValueError):
-        FourierCosineMethod(model, SPOT, [100.0, -1.0])
+    for strike in (-1.0, np.inf, np.nan):
+        with pytest.raises(ValueError):
+            FourierCosineMethod(model, SPOT, [100.0, strike])
+        with pytest.raises(ValueError):
+            FourierLewisMethod(model, SPOT, strike)
     with pytest.raises(ValueError):
         FourierCosineMethod(model, SPOT, 100.0, grid_size=1)
     with pytest.raises(TypeError):
         FourierCosineMethod(model, SPOT, 100.0, grid_size=100.5)
-    with pytest.raises(ValueError):
-        FourierLewisMethod(model, SPOT, -1.0)

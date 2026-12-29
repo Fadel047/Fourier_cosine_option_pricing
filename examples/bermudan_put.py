@@ -11,7 +11,7 @@ def main():
     models = {
         "Black-Scholes": BlackScholesModel(sigma=0.2, rate=0.05, maturity=1.0),
         "Variance Gamma": VarianceGammaModel(
-            sigma=0.15, theta=-0.2, nu=0.25, rate=0.05, maturity=1.0
+            sigma=0.2001, theta=-0.1, nu=0.1, rate=0.05, maturity=1.0
         ),
     }
     for name, model in models.items():

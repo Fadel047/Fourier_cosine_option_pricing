@@ -17,12 +17,12 @@ class FourierCosineBarrierMethod:
     """
 
     def __init__(self, model, spot, strike, barrier, monitoring_dates, grid_size=512, rebate=0.0):
-        if not (spot > 0 and strike > 0):
-            raise ValueError("spot and strike must be positive")
+        if not (0 < spot < np.inf and 0 < strike < np.inf):
+            raise ValueError("spot and strike must be positive and finite")
         if not barrier > spot:
             raise ValueError("barrier must be above spot")
-        if not rebate >= 0:
-            raise ValueError("rebate must be non-negative")
+        if not 0 <= rebate < np.inf:
+            raise ValueError("rebate must be non-negative and finite")
         self.induction = BackwardInduction(model, monitoring_dates, grid_size)
         self.spot = spot
         self.strike = strike
