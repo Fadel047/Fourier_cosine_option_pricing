@@ -3,10 +3,10 @@ import pytest
 
 from fourier_cosine_option_pricing import (
     BlackScholesModel,
-    FourierCarrMadanMethod,
     FourierCosineBarrierMethod,
     FourierCosineBermudanMethod,
     FourierCosineMethod,
+    FourierLewisMethod,
     VarianceGammaModel,
 )
 
@@ -15,10 +15,10 @@ SPOT = 100.0
 
 @pytest.mark.parametrize("theta", [-0.2, 0.0, 0.1])
 @pytest.mark.parametrize("strike", [80.0, 100.0, 120.0])
-def test_cos_matches_carr_madan(strike, theta):
+def test_cos_matches_lewis(strike, theta):
     model = VarianceGammaModel(sigma=0.15, theta=theta, nu=0.25, rate=0.03, maturity=1.0)
     cos = FourierCosineMethod(model, SPOT, strike).price()
-    assert cos == pytest.approx(FourierCarrMadanMethod(model, SPOT, strike).price(), abs=1e-7)
+    assert cos == pytest.approx(FourierLewisMethod(model, SPOT, strike).price(), abs=1e-7)
 
 
 def test_characteristic_function_is_a_martingale():

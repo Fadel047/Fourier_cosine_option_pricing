@@ -1,5 +1,7 @@
 """COS pricing of European options (Fang & Oosterlee, 2008)."""
 
+from operator import index
+
 import numpy as np
 
 from ._integrals import cosine_integrals
@@ -19,7 +21,7 @@ class FourierCosineMethod:
         self.model = model
         self.spot = spot
         self.strike = strike
-        self.grid_size = grid_size
+        self.grid_size = index(grid_size)
         self.call = call
 
     def price(self):

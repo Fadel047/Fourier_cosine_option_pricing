@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fourier-cosine-option-pricing"
-version = "0.3.0"
+version = "0.4.0"
 description = "European, Bermudan and barrier option pricing with the Fourier-cosine (COS) method"
 readme = "README.md"
 requires-python = ">=3.10"

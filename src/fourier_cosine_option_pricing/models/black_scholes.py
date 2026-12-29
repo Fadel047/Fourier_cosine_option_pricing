@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.special import ndtr
 
+from ._validation import require_finite
+
 
 @dataclass(frozen=True)
 class BlackScholesModel:
@@ -15,6 +17,7 @@ class BlackScholesModel:
     maturity: float
 
     def __post_init__(self):
+        require_finite(self)
         if not (self.sigma > 0 and self.maturity > 0):
             raise ValueError("sigma and maturity must be positive")
 

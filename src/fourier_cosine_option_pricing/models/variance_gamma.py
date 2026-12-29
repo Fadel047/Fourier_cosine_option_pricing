@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.special import log1p
 
+from ._validation import require_finite
+
 
 @dataclass(frozen=True)
 class VarianceGammaModel:
@@ -24,6 +26,7 @@ class VarianceGammaModel:
     maturity: float
 
     def __post_init__(self):
+        require_finite(self)
         if not (self.sigma > 0 and self.nu > 0 and self.maturity > 0):
             raise ValueError("sigma, nu and maturity must be positive")
         if not self.nu * (self.theta + 0.5 * self.sigma**2) < 1:

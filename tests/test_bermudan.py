@@ -80,6 +80,8 @@ def test_invalid_bermudan_inputs_are_rejected():
     heston = HestonModel(kappa=1.5, theta=0.04, rho=-0.7, eta=0.3, v0=0.04, rate=0.02, maturity=1.0)
     with pytest.raises(TypeError):
         FourierCosineBermudanMethod(heston, SPOT, 100.0, 10)
+    with pytest.raises(TypeError):
+        FourierCosineBermudanMethod(MODEL, SPOT, 100.0, 2.5)
     with pytest.raises(ValueError):
         FourierCosineBermudanMethod(MODEL, SPOT, 0.0, 10)
     with pytest.raises(ValueError):

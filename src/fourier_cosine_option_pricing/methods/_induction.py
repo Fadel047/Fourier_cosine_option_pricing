@@ -1,6 +1,7 @@
 """Backward induction on cosine coefficients (Fang & Oosterlee, 2009)."""
 
 from dataclasses import replace
+from operator import index
 
 import numpy as np
 from scipy.linalg import matmul_toeplitz
@@ -26,9 +27,9 @@ class BackwardInduction:
         mean = 0.5 * (a + b)
         self.a, self.b = a - max(mean, 0.0), b - min(mean, 0.0)
         self.width = self.b - self.a
-        self.u = np.arange(grid_size) * np.pi / self.width
+        self.u = np.arange(index(grid_size)) * np.pi / self.width
 
-        period = replace(model, maturity=model.maturity / dates)
+        period = replace(model, maturity=model.maturity / index(dates))
         self.weights = np.exp(-period.rate * period.maturity) * period.characteristic_function(
             self.u
         )

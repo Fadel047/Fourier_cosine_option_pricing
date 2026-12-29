@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.special import log1p
 
+from ._validation import require_finite
+
 
 @dataclass(frozen=True)
 class HestonModel:
@@ -12,6 +14,10 @@ class HestonModel:
 
     ``theta`` and ``v0`` are the long-run and initial variances, not volatilities.
     ``rho`` is the correlation between the asset and its variance.
+
+    With 512 terms, COS prices for a spot of 100 are usually accurate to 1e-5. A large
+    ``eta``, a long maturity or a strongly positive ``rho`` can raise the error to 1e-2,
+    so use more terms in those cases.
     """
 
     kappa: float
@@ -23,6 +29,7 @@ class HestonModel:
     maturity: float
 
     def __post_init__(self):
+        require_finite(self)
         if not (self.kappa > 0 and self.theta > 0 and self.eta > 0 and self.maturity > 0):
             raise ValueError("kappa, theta, eta and maturity must be positive")
         if not self.v0 >= 0:

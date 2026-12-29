@@ -30,9 +30,21 @@ print(f"{price:.4f}")  # 10.4506
 To see the error vanish as cosines are added, run `python examples/convergence.py`. The
 other [examples](examples) cover the other models, Bermudan puts and barrier options.
 
+## Checking the prices
+
+European prices are checked against the Lewis (2001) formula, a different Fourier integral.
+
+The better-known Carr-Madan formula needs a damping factor α and a finite moment
+E[S^(α+1)]. When that moment is infinite, it returns a wrong price without any warning:
+10.58 instead of 17.90 for a five-year Heston call with a correlation of 0.7. Lewis does
+not have this limit. Run `python examples/carr_madan_limits.py` to compare the three.
+
 ## References
 
 - Fang & Oosterlee (2008), *A novel pricing method for European options based on
   Fourier-cosine series expansions*
 - Fang & Oosterlee (2009), *Pricing early-exercise and discrete barrier options by
   Fourier-cosine series expansions*
+- Lewis (2001), *A simple option formula for general jump-diffusion and other exponential
+  Lévy processes*
+- Carr & Madan (1999), *Option valuation using the fast Fourier transform*

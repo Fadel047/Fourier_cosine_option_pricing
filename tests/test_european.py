@@ -3,8 +3,8 @@ import pytest
 
 from fourier_cosine_option_pricing import (
     BlackScholesModel,
-    FourierCarrMadanMethod,
     FourierCosineMethod,
+    FourierLewisMethod,
     HestonModel,
 )
 
@@ -35,14 +35,20 @@ def test_cos_matches_black_scholes(sigma, maturity, call):
 def test_heston_matches_published_prices(maturity, reference):
     model = fang_oosterlee_heston(maturity)
     assert FourierCosineMethod(model, SPOT, 100.0).price() == pytest.approx(reference, abs=3e-8)
-    assert FourierCarrMadanMethod(model, SPOT, 100.0).price() == pytest.approx(reference, abs=3e-8)
+    assert FourierLewisMethod(model, SPOT, 100.0).price() == pytest.approx(reference, abs=3e-8)
 
 
 @pytest.mark.parametrize("strike", [80.0, 100.0, 120.0])
-def test_cos_matches_carr_madan(strike):
+def test_cos_matches_lewis(strike):
     model = HestonModel(kappa=1.5, theta=0.04, rho=-0.7, eta=0.3, v0=0.06, rate=0.02, maturity=0.5)
     cos = FourierCosineMethod(model, SPOT, strike).price()
-    assert cos == pytest.approx(FourierCarrMadanMethod(model, SPOT, strike).price(), abs=1e-7)
+    assert cos == pytest.approx(FourierLewisMethod(model, SPOT, strike).price(), abs=1e-7)
+
+
+def test_heston_with_an_infinite_second_moment():
+    model = HestonModel(kappa=1.0, theta=0.04, rho=0.7, eta=1.0, v0=0.04, rate=0.02, maturity=5.0)
+    cos = FourierCosineMethod(model, SPOT, 100.0, grid_size=4096).price()
+    assert cos == pytest.approx(FourierLewisMethod(model, SPOT, 100.0).price(), abs=1e-6)
 
 
 def test_heston_with_heavy_tails():
@@ -92,10 +98,14 @@ def test_heston_rejects_invalid_parameters(overrides):
 def test_invalid_european_inputs_are_rejected():
     with pytest.raises(ValueError):
         BlackScholesModel(sigma=0.0, rate=0.05, maturity=1.0)
+    with pytest.raises(ValueError):
+        BlackScholesModel(sigma=0.2, rate=float("nan"), maturity=1.0)
     model = BlackScholesModel(sigma=0.2, rate=0.05, maturity=1.0)
     with pytest.raises(ValueError):
         FourierCosineMethod(model, SPOT, [100.0, -1.0])
     with pytest.raises(ValueError):
         FourierCosineMethod(model, SPOT, 100.0, grid_size=1)
+    with pytest.raises(TypeError):
+        FourierCosineMethod(model, SPOT, 100.0, grid_size=100.5)
     with pytest.raises(ValueError):
-        FourierCarrMadanMethod(model, SPOT, 100.0, alpha=0.0)
+        FourierLewisMethod(model, SPOT, -1.0)
