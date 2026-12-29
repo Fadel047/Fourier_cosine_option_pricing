@@ -2,5 +2,6 @@
 
 from .black_scholes import BlackScholesModel
 from .heston import HestonModel
+from .variance_gamma import VarianceGammaModel
 
-__all__ = ["BlackScholesModel", "HestonModel"]
+__all__ = ["BlackScholesModel", "HestonModel", "VarianceGammaModel"]
