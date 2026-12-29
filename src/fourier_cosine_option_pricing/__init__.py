@@ -1,11 +1,12 @@
-"""Fourier-Cosine option pricing package."""
+"""Fourier-cosine (COS) option pricing."""
 
-from .methods.cosine import FourierCosineMethod
-from .methods.carr_madan import FourierCarrMadanMethod
-from .models.black_scholes import BlackScholesModel
-from .models.heston import HestonModel
+from .methods import FourierCarrMadanMethod, FourierCosineBarrierMethod, FourierCosineMethod
+from .models import BlackScholesModel, HestonModel
 
-# Compatibility with the original project naming.
-SBM = BlackScholesModel
-
-__all__ = ["SBM", "BlackScholesModel", "HestonModel", "FourierCosineMethod", "FourierCarrMadanMethod"]
+__all__ = [
+    "BlackScholesModel",
+    "FourierCarrMadanMethod",
+    "FourierCosineBarrierMethod",
+    "FourierCosineMethod",
+    "HestonModel",
+]

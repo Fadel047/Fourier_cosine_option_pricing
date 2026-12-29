@@ -1,20 +1,17 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "fourier-cosine-option-pricing"
-version = "0.1.0"
-description = "Option pricing with Fourier-Cosine methods"
+version = "0.2.0"
+description = "European and discrete barrier option pricing with the Fourier-cosine (COS) method"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "matplotlib"]
+dependencies = ["numpy", "scipy"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
-
-[tool.setuptools]
-package-dir = {"" = "src"}
+dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -22,3 +19,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "SIM"]

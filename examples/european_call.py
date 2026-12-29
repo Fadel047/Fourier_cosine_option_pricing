@@ -1,12 +1,23 @@
-"""Run a European call pricing example."""
+"""Price European options under Black-Scholes and Heston for several strikes."""
 
-from fourier_cosine_option_pricing import BlackScholesModel, FourierCosineMethod
+import numpy as np
+
+from fourier_cosine_option_pricing import BlackScholesModel, FourierCosineMethod, HestonModel
 
 
 def main():
-    model = BlackScholesModel(sigma=0.2, rate=0.05, maturity=1.0)
-    pricer = FourierCosineMethod(model, spot=100.0, strike=100.0, grid_size=256, call=True)
-    print(f"European call price: {pricer.price():.6f}")
+    strikes = np.array([80.0, 90.0, 100.0, 110.0, 120.0])
+    models = {
+        "Black-Scholes": BlackScholesModel(sigma=0.2, rate=0.05, maturity=1.0),
+        "Heston": HestonModel(
+            kappa=1.5, theta=0.04, rho=-0.7, eta=0.3, v0=0.04, rate=0.05, maturity=1.0
+        ),
+    }
+    print(f"{'Strike':<20}", strikes)
+    for name, model in models.items():
+        for call in (True, False):
+            prices = FourierCosineMethod(model, 100.0, strikes, call=call).price()
+            print(f"{name + (' call' if call else ' put'):<20}", prices.round(4))
 
 
 if __name__ == "__main__":

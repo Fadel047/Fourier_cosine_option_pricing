@@ -1,6 +1,7 @@
-"""Pricing method exports."""
+"""Fourier pricing methods."""
 
-from .cosine import FourierCosineMethod
+from .barrier import FourierCosineBarrierMethod
 from .carr_madan import FourierCarrMadanMethod
+from .cosine import FourierCosineMethod
 
-__all__ = ["FourierCosineMethod", "FourierCarrMadanMethod"]
+__all__ = ["FourierCarrMadanMethod", "FourierCosineBarrierMethod", "FourierCosineMethod"]

@@ -1,47 +1,75 @@
 """Heston stochastic-volatility model."""
 
+from dataclasses import dataclass
+
 import numpy as np
+from scipy.special import log1p
 
 
+@dataclass(frozen=True)
 class HestonModel:
-    """Heston model using the original project's variance parameter names."""
+    """Heston model, with variance dv = kappa (theta - v) dt + eta sqrt(v) dW.
 
-    def __init__(self, kappa, theta, rho, eta, rf, sigma, mat):
-        if kappa <= 0 or eta <= 0 or mat <= 0:
-            raise ValueError("kappa, eta, and mat must be positive")
-        self.kappa = float(kappa)
-        self.theta = float(theta)
-        self.rho = float(rho)
-        self.eta = float(eta)
-        self.rf = float(rf)
-        self.sigma = float(sigma)  # Initial variance, as in the original implementation.
-        self.mat = float(mat)
-        self.rate = self.rf
-        self.maturity = self.mat
+    ``theta`` and ``v0`` are the long-run and initial variances, not volatilities.
+    ``rho`` is the correlation between the asset and its variance.
+    """
 
-    def characteristic_function(self, grid):
-        """Characteristic function of the Heston log return."""
-        u = np.asarray(grid, dtype=complex)
-        kappa, theta, v0 = self.kappa, self.theta, self.sigma
-        rho, eta, rate, maturity = self.rho, self.eta, self.rf, self.mat
+    kappa: float
+    theta: float
+    rho: float
+    eta: float
+    v0: float
+    rate: float
+    maturity: float
 
-        d = np.sqrt((kappa - 1j * rho * eta * u) ** 2 + (u**2 + 1j * u) * eta**2)
-        g = (kappa - 1j * rho * eta * u - d) / (kappa - 1j * rho * eta * u + d)
-        exp_d = np.exp(-d * maturity)
-        c = (1 - g * exp_d) / (1 - g)
-        first = np.exp(
-            1j * u * rate * maturity
-            + (v0 / eta**2) * (kappa - 1j * rho * eta * u - d) * (1 - exp_d) / (1 - g * exp_d)
+    def __post_init__(self):
+        if not (self.kappa > 0 and self.theta > 0 and self.eta > 0 and self.maturity > 0):
+            raise ValueError("kappa, theta, eta and maturity must be positive")
+        if not self.v0 >= 0:
+            raise ValueError("v0 must be non-negative")
+        if not -1 <= self.rho <= 1:
+            raise ValueError("rho must be between -1 and 1")
+
+    def characteristic_function(self, u):
+        """Return E[exp(iuR)] for the log return R = log(S_T / S_0)."""
+        beta = self.kappa - 1j * self.rho * self.eta * u
+        d = np.sqrt(beta**2 + self.eta**2 * (u**2 + 1j * u))
+        # (beta - d) / eta^2, rewritten to avoid cancellation for small u or eta.
+        slope = -(u**2 + 1j * u) / (beta + d)
+        g = self.eta**2 * slope / (beta + d)
+        decay = np.exp(-d * self.maturity)
+        # Unlike NumPy's, SciPy's complex log1p stays accurate near zero.
+        log_term = log1p(g * (1 - decay) / (1 - g))
+        return np.exp(
+            1j * u * self.rate * self.maturity
+            + self.v0 * slope * (1 - decay) / (1 - g * decay)
+            + self.kappa * self.theta * (slope * self.maturity - 2 * log_term / self.eta**2)
         )
-        second = np.exp(
-            (kappa * theta / eta**2)
-            * ((kappa - 1j * rho * eta * u - d) * maturity - 2 * np.log(c))
-        )
-        return first * second
 
-    def integral_truncation(self):
-        """Approximate integration bounds from the first two log-return cumulants."""
-        variance_scale = max(self.sigma, self.theta, 1e-12)
-        center = (self.rf - 0.5 * variance_scale) * self.mat
-        width = 12.0 * np.sqrt(variance_scale * self.mat)
-        return center - width, center + width
+    def cumulants(self):
+        """Return the exact mean and variance of the log return."""
+        kappa, theta, eta, v0, maturity = self.kappa, self.theta, self.eta, self.v0, self.maturity
+        decay = np.exp(-kappa * maturity)
+        annuity = (1 - decay) / kappa
+
+        # With I the integrated variance and M the integral of sqrt(v) against
+        # the asset's Brownian motion, R = rate * T - I / 2 + M.
+        mean_i = theta * maturity + (v0 - theta) * annuity
+        covariance = (self.rho * eta / kappa) * (
+            theta * (maturity - annuity) + (v0 - theta) * (annuity - maturity * decay)
+        )
+        variance_i = (eta / kappa) ** 2 * (
+            v0 * (annuity * (1 + decay) - 2 * maturity * decay)
+            + theta * (maturity * (1 + 2 * decay) - 0.5 * annuity * (5 + decay))
+        )
+        return self.rate * maturity - 0.5 * mean_i, mean_i - covariance + 0.25 * variance_i
+
+    def truncation_range(self):
+        """Return the log-return interval mean +/- 24 standard deviations.
+
+        The interval is wider than for Black-Scholes because Heston tails are
+        only exponentially decaying.
+        """
+        mean, variance = self.cumulants()
+        half_width = 24.0 * np.sqrt(variance)
+        return mean - half_width, mean + half_width

@@ -1,31 +1,38 @@
 """Black-Scholes (geometric Brownian motion) model."""
 
+from dataclasses import dataclass
+
 import numpy as np
+from scipy.special import ndtr
 
 
+@dataclass(frozen=True)
 class BlackScholesModel:
-    """Log-return model with constant volatility and risk-free rate."""
+    """Constant volatility ``sigma`` and continuously compounded ``rate``."""
 
-    def __init__(self, sigma: float, rate: float, maturity: float):
-        if sigma <= 0 or maturity <= 0:
+    sigma: float
+    rate: float
+    maturity: float
+
+    def __post_init__(self):
+        if not (self.sigma > 0 and self.maturity > 0):
             raise ValueError("sigma and maturity must be positive")
-        self.sigma = float(sigma)
-        self.rate = float(rate)
-        self.maturity = float(maturity)
-        # Legacy attribute aliases.
-        self.rf = self.rate
-        self.mat = self.maturity
 
-    def characteristic_function(self, grid):
-        """Characteristic function of the log return over the maturity."""
-        u = np.asarray(grid, dtype=complex)
+    def characteristic_function(self, u):
+        """Return E[exp(iuR)] for the log return R = log(S_T / S_0)."""
         drift = (self.rate - 0.5 * self.sigma**2) * self.maturity
-        variance = self.sigma**2 * self.maturity
-        return np.exp(1j * u * drift - 0.5 * variance * u**2)
+        return np.exp(1j * u * drift - 0.5 * self.sigma**2 * self.maturity * u**2)
 
-    def integral_truncation(self):
-        """Return a cumulant-based integration interval for log returns."""
-        L = 10.0
-        drift = (self.rate - 0.5 * self.sigma**2) * self.maturity
-        width = L * self.sigma * np.sqrt(self.maturity)
-        return drift - width, drift + width
+    def truncation_range(self):
+        """Return the log-return interval mean +/- 10 standard deviations."""
+        mean = (self.rate - 0.5 * self.sigma**2) * self.maturity
+        half_width = 10.0 * self.sigma * np.sqrt(self.maturity)
+        return mean - half_width, mean + half_width
+
+    def closed_form_price(self, spot, strike, call=True):
+        """Return the Black-Scholes price of a European option."""
+        sign = 1.0 if call else -1.0
+        deviation = self.sigma * np.sqrt(self.maturity)
+        d1 = (np.log(spot / strike) + self.rate * self.maturity) / deviation + 0.5 * deviation
+        discounted_strike = strike * np.exp(-self.rate * self.maturity)
+        return sign * (spot * ndtr(sign * d1) - discounted_strike * ndtr(sign * (d1 - deviation)))
